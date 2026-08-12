@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Taufik Azril!</title>
+  <style>
+    /* ==========================================
+       GLOBAL STYLES & VARIABLES
+       ========================================== */
+    :root {
+      --bg-color: #2D2436;
+      --primary-muted: #4A3E56;
+      --secondary-muted: #5D4B66;
+      --neon-glow: #9D4EDD;
+      --neon-light: #C77DFF;
+      --font-pink: #FF70A6;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--white);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Floating Music Control Button */
+    #musicToggleBtn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      padding: 10px 18px;
+      border-radius: 30px;
+      background: rgba(0, 0, 0, 0.6);
+      color: var(--white);
+      border: 1px solid var(--neon-glow);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 10px var(--neon-glow);
+      transition: all 0.3s ease;
+    }
+
+    #musicToggleBtn:hover {
+      transform: scale(1.05);
+      background: rgba(157, 78, 221, 0.4);
+    }
+
+    /* Canvas Efek Bunga Gugur */
+    #petalCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Container Halaman (SPA Transition) */
+    .page {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .page.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .glow-text {
+      color: var(--font-pink);
+      text-shadow: 0 0 10px var(--font-pink), 0 0 20px var(--neon-glow);
+    }
+
+    .btn-nav {
+      margin-top: 25px;
+      padding: 12px 30px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(45deg, var(--neon-glow), var(--font-pink));
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 0 15px var(--neon-glow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-nav:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px var(--neon-light);
+    }
+
+    /* PAGE 1: KOTAK KEJUTAN */
+    #page1 {
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .gift-box {
+      width: 140px;
+      height: 140px;
+      background: var(--primary-muted);
+      border: 3px solid var(--neon-glow);
+      border-radius: 15px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px var(--neon-glow);
+      transition: transform 0.3s;
+      margin: 0 auto;
+    }
+
+    .gift-box:hover {
+      transform: scale(1.05);
+    }
+
+    .gift-ribbon {
+      position: absolute;
+      width: 100%;
+      height: 20px;
+      background: var(--font-pink);
+      box-shadow: 0 0 10px var(--font-pink);
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      width: 20px;
+      height: 100%;
+      background: var(--font-pink);
+      box-shadow: 0 0 10px var(--font-pink);
+    }
+
+    .burst-flower {
+      position: absolute;
+      font-size: 2.5rem;
+      pointer-events: none;
+      animation: burst 1.2s forwards ease-out;
+    }
+
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(0.2); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.8) rotate(360deg); opacity: 0; }
+    }
+
+    /* PAGE 2: VERIFIKASI PIN */
+    .pin-card {
+      background: rgba(74, 62, 86, 0.8);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px var(--neon-glow);
+      text-align: center;
+      backdrop-filter: blur(5px);
+      max-width: 350px;
+      width: 100%;
+    }
+
+    .pin-input {
+      width: 80%;
+      padding: 12px;
+      margin: 20px 0;
+      border-radius: 10px;
+      border: 2px solid var(--neon-glow);
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+    }
+
+    .error-msg {
+      color: #ff4d4d;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* PAGE 3: PARTICLE ANIMATION */
+    #particleCanvas {
+      background: transparent;
+      border-radius: 10px;
+    }
+
+    /* PAGE 4: LETTER & PHOTO */
+    #page4 {
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .content-container {
+      max-width: 800px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 20px 0;
+    }
+
+    .letter-photo-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .letter-box {
+      flex: 1;
+      min-width: 280px;
+      background: rgba(93, 75, 102, 0.6);
+      padding: 25px;
+      border-radius: 15px;
+      border-left: 5px solid var(--font-pink);
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      line-height: 1.6;
+    }
+
+    .photo-frame {
+      width: 220px;
+      height: 280px;
+      background: #fff;
+      padding: 10px 10px 45px 10px;
+      box-shadow: 0 0 20px var(--neon-glow);
+      transform: rotate(3deg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    .interactive-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .interactive-card {
+      background: rgba(74, 62, 86, 0.7);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      width: 280px;
+      box-shadow: 0 0 15px var(--neon-glow);
+    }
+
+    .cake {
+      width: 120px;
+      height: 80px;
+      background: #f4a261;
+      margin: 40px auto 10px;
+      position: relative;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .candle {
+      width: 12px;
+      height: 30px;
+      background: #e76f51;
+      position: absolute;
+      top: -30px;
+      left: 54px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .flame {
+      width: 14px;
+      height: 20px;
+      background: #ffb703;
+      border-radius: 50% 50% 20% 20%;
+      position: absolute;
+      top: -18px;
+      left: -1px;
+      box-shadow: 0 0 10px #ffb703;
+      animation: flicker 0.5s infinite alternate;
+    }
+
+    .flame.off {
+      display: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.1); }
+    }
+
+    /* PAGE 5: STACKED POLAROID GALLERY */
+    .bottle-container {
+      position: relative;
+      text-align: center;
+    }
+
+    .bottle {
+      font-size: 5rem;
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.1s;
+    }
+
+    /* Tumpukan Polaroid Lurus & Rapi */
+    .stack-gallery-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .stack-container {
+      position: relative;
+      width: 260px;
+      height: 340px;
+      margin: 10px auto;
+    }
+
+    .stacked-polaroid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      padding: 12px 12px 35px 12px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      color: #333;
+      text-align: center;
+      transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.5s;
+      cursor: pointer;
+    }
+
+    .stacked-polaroid img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #eee;
+    }
+
+    .stacked-polaroid p {
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .gallery-controls {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .btn-control {
+      padding: 8px 18px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid var(--font-pink);
+      color: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn-control:hover {
+      background: var(--font-pink);
+      color: #fff;
+    }
+
+    /* PAGE 6: MINI GAME & VIDEO MOMENT */
+    #gameCanvas {
+      background: rgba(0,0,0,0.3);
+      border: 2px solid var(--neon-glow);
+      border-radius: 10px;
+      cursor: crosshair;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .video-container {
+      width: 90%;
+      max-width: 600px;
+      background: var(--primary-muted);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px var(--neon-light);
+      text-align: center;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="The 1975 - About You Official.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="musicToggleBtn" onclick="toggleMusic()">🎵 Music On</button>
+
+  <canvas id="petalCanvas"></canvas>
+
+  <section id="page1" class="page active">
+    <h2 class="glow-text" style="margin-bottom: 30px;">Ada Hadiah Spesial Buat Kamu!</h2>
+    <div class="gift-box" id="giftBox">
+      <div class="gift-ribbon"></div>
+      <div class="gift-ribbon-v"></div>
+      <span style="font-size: 2rem; z-index: 2;">🎁</span>
+    </div>
+    <p style="margin-top: 20px; opacity: 0.8;">Ketuk kotaknya untuk membuka</p>
+  </section>
+
+  <section id="page2" class="page">
+    <div class="pin-card">
+      <h2 class="glow-text">Verifikasi Akses</h2>
+      <p style="margin-top: 10px;">Masukkan PIN Rahasia</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="8" placeholder="DDMMYYYY">
+      <br>
+      <button class="btn-nav" onclick="checkPin()">Buka</button>
+      <div id="errorMsg" class="error-msg">hayolooo PIN Salah! Clue-nya tanggal lahir kamu.</div>
+    </div>
+  </section>
+
+  <section id="page3" class="page">
+    <h3 class="glow-text" style="margin-bottom: 10px;">Tekan area teks untuk mengubah bentuk!</h3>
+    <canvas id="particleCanvas" width="700" height="300"></canvas>
+    <button class="btn-nav" onclick="nextPage(4)">Lanjut</button>
+  </section>
+
+  <section id="page4" class="page">
+    <div class="content-container">
+      <h1 class="glow-text">Selamat Ulang Tahun!</h1>
+      
+      <div class="letter-photo-wrapper">
+        <div class="letter-box">
+          <h3>Dear Taufik Azril,</h3>
+          <p style="margin-top: 10px;">
+            Selamat bertambah usia yaaa! Semoga di usiamu yang baru ini, setiap langkahmu dipenuhi keberkahan, kebahagiaan, dan pencapaian yang sangatt luar biasa. Semoga semua yang kamu usahakan tercapai dengan mudah, jadi anak baik, soleh, nurut, dan pinter. Tetaplah menjadi pribadi yang menginspirasi dan membawa keceriaan bagi orang-orang di sekitarmu.
+          </p>
+        </div>
+        
+        <div class="photo-frame">
+          <img src="special foto.jpeg" alt="Foto Taufik Azril" onerror="this.src='https://via.placeholder.com/220x280?text=Foto+Taufik'">
+        </div>
+      </div>
+
+      <div class="interactive-section">
+        <div class="interactive-card">
+          <h3 class="glow-text">Buket Spesial</h3>
+          <div style="font-size: 4rem; margin: 15px 0;">💐</div>
+          <p>Bunga digital segar khusus dirangkai buat kamu hari ini!</p>
+        </div>
+
+        <div class="interactive-card">
+          <h3 class="glow-text">Kue Ulang Tahun</h3>
+          <div class="cake">
+            <div class="candle" id="candle" onclick="blowCandle()">
+              <div class="flame" id="flame"></div>
+            </div>
+          </div>
+          <p id="cakeStatus" style="margin-top: 15px;">Klik/tiup lilinnya!</p>
+        </div>
+      </div>
+
+      <button class="btn-nav" onclick="nextPage(5)">Lanjut ke Kejutan Berikutnya</button>
+    </div>
+  </section>
+
+  <section id="page5" class="page">
+    <h2 class="glow-text">Botol Ajaib</h2>
+    <p id="bottleInstruction">Coba diklik biar kamu tau apa isinya!</p>
+    
+    <div class="bottle-container" style="margin-top: 20px;">
+      <div class="bottle" id="bottle" onclick="shakeBottle()">🍾</div>
+    </div>
+
+    <div class="stack-gallery-wrapper" id="stackGalleryWrapper">
+      <div class="stack-container" id="stackContainer" onclick="nextCard()"></div>
+      <div class="gallery-controls">
+        <button class="btn-control" onclick="prevCard()">◀ Sebelum</button>
+        <button class="btn-control" onclick="nextCard()">Berikutnya ▶</button>
+      </div>
+    </div>
+
+    <button class="btn-nav" id="btnToPage6" style="display: none;" onclick="nextPage(6)">Mainkan Mini Game</button>
+  </section>
+
+  <section id="page6" class="page">
+    <h2 class="glow-text">Tangkap 5 Balon Ulang Tahun!</h2>
+    <p style="margin-bottom: 15px;">Skor: <span id="scoreText">0</span> / 5</p>
+    <canvas id="gameCanvas" width="350" height="400"></canvas>
+  </section>
+
+  <div class="modal" id="videoModal">
+    <div class="video-container">
+      <h2 class="glow-text">🎉 Selamat! Kamu Menang! 🎉</h2>
+      <p style="margin-top: 10px;">video spesial buat kamu:</p>
+      <video controls id="birthdayVideo">
+        <source src="videokenangan.mp4" type="video/mp4">
+        Browser kamu tidak mendukung video.
+      </video>
+      <button class="btn-nav" onclick="closeModal()">Tutup & Selesai</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. DAFTAR FOTO POLAROID
+       Silakan ganti nilai 'src' sesuai nama file foto Anda
+       ========================================== */
+    const photoData = [
+      { src: "foto2.jpeg", caption: "you are the best person i have ever meet" },
+      { src: "foto3.jpeg", caption: "you are always there for me" },
+      { src: "foto4.jpeg", caption: "the awesome boy!" },
+      { src: "foto5.jpeg", caption: "special person!!!" },
+      { src: "foto6.jpeg", caption: "the world!!" }
+    ];
+
+    /* ==========================================
+       2. AUDIO & CONTROL MUSIC LOGIC
+       ========================================== */
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicToggleBtn');
+    let isPlaying = false;
+
+    function playAudio() {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.innerText = "🎵 Music On";
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicBtn.innerText = "🎵 Music On";
+        isPlaying = true;
+      } else {
+        bgMusic.pause();
+        musicBtn.innerText = "🔇 Music Off";
+        isPlaying = false;
+      }
+    }
+
+    document.body.addEventListener('click', () => {
+      if (!isPlaying && bgMusic.paused) {
+        playAudio();
+      }
+    }, { once: true });
+
+    /* ==========================================
+       NAVIGATION & PAGE TRANSITIONS
+       ========================================== */
+    function nextPage(pageNumber) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      const target = document.getElementById('page' + pageNumber);
+      target.classList.add('active');
+
+      if (pageNumber === 3) initParticleCanvas();
+      if (pageNumber === 6) initGame();
+    }
+
+    /* ==========================================
+       BACKGROUND ANIMATION (HUJAN KELOPAK)
+       ========================================== */
+    const petalCanvas = document.getElementById('petalCanvas');
+    const pCtx = petalCanvas.getContext('2d');
+    let petals = [];
+
+    function resizePetalCanvas() {
+      petalCanvas.width = window.innerWidth;
+      petalCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizePetalCanvas);
+    resizePetalCanvas();
+
+    class Petal {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * petalCanvas.width;
+        this.y = -20;
+        this.size = Math.random() * 8 + 6;
+        this.speedY = Math.random() * 1.5 + 1;
+        this.speedX = Math.random() * 1 - 0.5;
+        this.opacity = Math.random() * 0.5 + 0.5;
+        this.color = ['#FF70A6', '#C77DFF', '#9D4EDD'][Math.floor(Math.random() * 3)];
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        if (this.y > petalCanvas.height) this.reset();
+      }
+      draw() {
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.fillStyle = this.color;
+        pCtx.globalAlpha = this.opacity;
+        pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+      }
+    }
+
+    for (let i = 0; i < 40; i++) petals.push(new Petal());
+
+    function animatePetals() {
+      pCtx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+      petals.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animatePetals);
+    }
+    animatePetals();
+
+    /* ==========================================
+       PAGE 1: KOTAK KEJUTAN
+       ========================================== */
+    const giftBox = document.getElementById('giftBox');
+    giftBox.addEventListener('click', (e) => {
+      if (bgMusic.paused) playAudio();
+      const rect = giftBox.getBoundingClientRect();
+      const flowers = ['🌸', '🌺', '🌷', '✨', '💜'];
+      
+      for (let i = 0; i < 25; i++) {
+        const f = document.createElement('div');
+        f.className = 'burst-flower';
+        f.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+        f.style.left = (rect.width / 2) + 'px';
+        f.style.top = (rect.height / 2) + 'px';
+        
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 200 + 80;
+        f.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        f.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        
+        giftBox.appendChild(f);
+      }
+
+      setTimeout(() => { nextPage(2); }, 1200);
+    });
+
+    /* ==========================================
+       PAGE 2: VERIFIKASI PIN
+       ========================================== */
+    function checkPin() {
+      const pin = document.getElementById('pinInput').value;
+      const errorMsg = document.getElementById('errorMsg');
+      if (pin === '14082008') {
+        errorMsg.style.display = 'none';
+        nextPage(3);
+      } else {
+        errorMsg.style.display = 'block';
+      }
+    }
+
+    /* ==========================================
+       PAGE 3: PARTICLE ANIMATION
+       ========================================== */
+    const partCanvas = document.getElementById('particleCanvas');
+    const partCtx = partCanvas.getContext('2d');
+    let particles = [];
+    let isHeartShape = false;
+
+    function initParticleCanvas() {
+      particles = [];
+      const numParticles = 120;
+      for (let i = 0; i < numParticles; i++) {
+        particles.push({
+          x: Math.random() * partCanvas.width,
+          y: Math.random() * partCanvas.height,
+          angle: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.03 + 0.01,
+          radius: Math.random() * 80 + 50
+        });
+      }
+    }
+
+    partCanvas.addEventListener('click', () => { isHeartShape = !isHeartShape; });
+
+    function drawParticles() {
+      partCtx.clearRect(0, 0, partCanvas.width, partCanvas.height);
+      const centerX = partCanvas.width / 2;
+      const centerY = partCanvas.height / 2;
+
+      particles.forEach((p, index) => {
+        p.angle += p.speed;
+        let targetX, targetY;
+
+        if (!isHeartShape) {
+          targetX = centerX + Math.cos(p.angle + index) * (120 + Math.sin(p.angle) * 20);
+          targetY = centerY + Math.sin(p.angle + index) * (60 + Math.cos(p.angle) * 20);
+        } else {
+          const t = p.angle;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+          targetX = centerX + hx * 8;
+          targetY = centerY + hy * 8;
+        }
+
+        p.x += (targetX - p.x) * 0.05;
+        p.y += (targetY - p.y) * 0.05;
+
+        partCtx.save();
+        partCtx.font = '10px sans-serif';
+        partCtx.fillStyle = '#FF70A6';
+        partCtx.shadowColor = '#9D4EDD';
+        partCtx.shadowBlur = 8;
+        partCtx.fillText('Taufik Azril', p.x, p.y);
+        partCtx.restore();
+      });
+
+      partCtx.save();
+      partCtx.font = 'bold 22px Segoe UI';
+      partCtx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      partCtx.textAlign = 'center';
+      partCtx.fillText(isHeartShape ? '❤️ TAUFIK AZRIL ❤️' : 'HAPPY BIRTHDAY TAUFIK AZRIL', centerX, centerY + 8);
+      partCtx.restore();
+
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    /* ==========================================
+       PAGE 4: INTERACTIVE CAKE
+       ========================================== */
+    function blowCandle() {
+      document.getElementById('flame').classList.add('off');
+      document.getElementById('cakeStatus').innerText = '🎉 Lilin Berhasil Ditiup! Selamat!';
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const mic = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        mic.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        
+        function detectBlow() {
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for(let i = 0; i < data.length; i++) sum += data[i];
+          if (sum / data.length > 40) blowCandle();
+          requestAnimationFrame(detectBlow);
+        }
+        detectBlow();
+      }).catch(() => {});
+    }
+
+    /* ==========================================
+       PAGE 5: STACKED POLAROID SLIDER LOGIC
+       ========================================== */
+    let shakeCount = 0;
+    let currentIndex = 0;
+
+    function shakeBottle() {
+      const bottle = document.getElementById('bottle');
+      shakeCount++;
+      bottle.style.transform = `rotate(${shakeCount % 2 === 0 ? 20 : -20}deg) scale(1.1)`;
+      
+      setTimeout(() => { bottle.style.transform = 'none'; }, 150);
+
+      if (shakeCount >= 3) {
+        document.getElementById('bottleInstruction').innerText = "Klik foto / tombol navigasi untuk menggeser foto!";
+        document.getElementById('stackGalleryWrapper').style.display = 'flex';
+        document.getElementById('btnToPage6').style.display = 'inline-block';
+        initStackedGallery();
+      }
+    }
+
+    function initStackedGallery() {
+      const container = document.getElementById('stackContainer');
+      container.innerHTML = '';
+
+      photoData.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'stacked-polaroid';
+        card.innerHTML = `
+          <img src="${item.src}" alt="${item.caption}" onerror="this.src='https://via.placeholder.com/260x230?text=Foto+${i+1}'">
+          <p>${item.caption}</p>
+        `;
+        container.appendChild(card);
+      });
+
+      updateStackPositions();
+    }
+
+    function updateStackPositions() {
+      const cards = document.querySelectorAll('.stacked-polaroid');
+      cards.forEach((card, index) => {
+        const diff = index - currentIndex;
+
+        if (diff < 0) {
+          // Kartu yang sudah lewat digeser ke depan / hilang
+          card.style.transform = `translateY(-120%) scale(0.9)`;
+          card.style.opacity = '0';
+          card.style.zIndex = '0';
+          card.style.pointerEvents = 'none';
+        } else if (diff === 0) {
+          // Kartu Utama di Atas Tumpukan
+          card.style.transform = `translateY(0) scale(1)`;
+          card.style.opacity = '1';
+          card.style.zIndex = photoData.length;
+          card.style.pointerEvents = 'auto';
+        } else {
+          // Kartu di Bawah Tumpukan (Menumpuk Rapi)
+          const offset = diff * 8;
+          const scale = 1 - (diff * 0.04);
+          card.style.transform = `translateY(${offset}px) scale(${scale})`;
+          card.style.opacity = diff > 3 ? '0' : '1';
+          card.style.zIndex = photoData.length - diff;
+          card.style.pointerEvents = 'none';
+        }
+      });
+    }
+
+    function nextCard() {
+      if (currentIndex < photoData.length - 1) {
+        currentIndex++;
+      } else {
+        currentIndex = 0; // Ulang kembali ke foto pertama
+      }
+      updateStackPositions();
+    }
+
+    function prevCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateStackPositions();
+      }
+    }
+
+    /* ==========================================
+       PAGE 6: MINI GAME & VIDEO
+       ========================================== */
+    const gCanvas = document.getElementById('gameCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    let balloons = [];
+    let score = 0;
+    let gameInterval;
+
+    function initGame() {
+      score = 0;
+      balloons = [];
+      document.getElementById('scoreText').innerText = score;
+      clearInterval(gameInterval);
+
+      gameInterval = setInterval(() => {
+        if (balloons.length < 5) {
+          balloons.push({
+            x: Math.random() * (gCanvas.width - 40) + 20,
+            y: gCanvas.height + 30,
+            radius: 20,
+            speed: Math.random() * 1.5 + 1,
+            color: ['#FF70A6', '#C77DFF', '#9D4EDD'][Math.floor(Math.random() * 3)]
+          });
+        }
+      }, 800);
+
+      requestAnimationFrame(updateGame);
+    }
+
+    gCanvas.addEventListener('click', (e) => {
+      const rect = gCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      balloons.forEach((b, index) => {
+        const dist = Math.hypot(b.x - mx, b.y - my);
+        if (dist < b.radius) {
+          balloons.splice(index, 1);
+          score++;
+          document.getElementById('scoreText').innerText = score;
+          
+          if (score >= 5) {
+            clearInterval(gameInterval);
+            setTimeout(() => {
+              document.getElementById('videoModal').classList.add('active');
+            }, 300);
+          }
+        }
+      });
+    });
+
+    function updateGame() {
+      gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+      balloons.forEach((b, index) => {
+        b.y -= b.speed;
+        
+        gCtx.beginPath();
+        gCtx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        gCtx.fillStyle = b.color;
+        gCtx.shadowColor = b.color;
+        gCtx.shadowBlur = 10;
+        gCtx.fill();
+
+        gCtx.beginPath();
+        gCtx.moveTo(b.x, b.y + b.radius);
+        gCtx.lineTo(b.x, b.y + b.radius + 15);
+        gCtx.strokeStyle = '#fff';
+        gCtx.stroke();
+
+        if (b.y < -30) balloons.splice(index, 1);
+      });
+
+      if (score < 5) requestAnimationFrame(updateGame);
+    }
+
+    function closeModal() {
+      document.getElementById('videoModal').classList.remove('active');
+      document.getElementById('birthdayVideo').pause();
+    }
+  </script>
+</body>
+</html>
